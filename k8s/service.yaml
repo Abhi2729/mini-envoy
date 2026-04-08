@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: simpletimeservice
+  namespace: default
+  labels:
+    app: simpletimeservice
+spec:
+  type: ClusterIP
+  selector:
+    app: simpletimeservice
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080  # Traffic goes to Envoy sidecar, which proxies to app:5000
+      protocol: TCP

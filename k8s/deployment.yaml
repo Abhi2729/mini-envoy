@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simpletimeservice
+  namespace: default
+  labels:
+    app: simpletimeservice
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: simpletimeservice
+  template:
+    metadata:
+      labels:
+        app: simpletimeservice
+    spec:
+      containers:
+        # --- Application container ---
+        - name: app
+          image: "${DOCKER_IMAGE}"
+          ports:
+            - containerPort: 5000
+              name: app-http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+        # --- Envoy sidecar proxy ---
+        - name: envoy-sidecar
+          image: envoyproxy/envoy:v1.31-latest
+          ports:
+            - containerPort: 8080
+              name: envoy-http
+            - containerPort: 9901
+              name: envoy-admin
+          volumeMounts:
+            - name: envoy-config
+              mountPath: /etc/envoy
+              readOnly: true
+            - name: envoy-logs
+              mountPath: /var/log/envoy
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: 9901
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 9901
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          command:
+            - envoy
+            - -c
+            - /etc/envoy/envoy.yaml
+            - --log-level
+            - info
+
+      volumes:
+        - name: envoy-config
+          configMap:
+            name: envoy-sidecar-config
+        - name: envoy-logs
+          persistentVolumeClaim:
+            claimName: envoy-logs-pvc
