@@ -1,0 +1,44 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.tfplan
+tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform S3 backend lock files
+.terraform.tfstate.lock.info
+*.tflock
+
+# Backend setup local state (managed separately)
+terraform/backend-setup/.terraform/
+terraform/backend-setup/terraform.tfstate
+terraform/backend-setup/terraform.tfstate.*
+
+# Secrets - NEVER commit these
+*.pem
+*.key
+.env
+credentials
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
